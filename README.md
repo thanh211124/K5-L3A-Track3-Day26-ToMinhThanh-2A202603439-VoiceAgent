@@ -1,5 +1,11 @@
 # Day 26 — Multimodal 2: Voice Agent hỏi đáp
 
+> **Bài nộp của Tô Minh Thành — 2A202603439 (L3A, cá nhân).** Domain: **Trợ lý Sơ cứu** — hỏi
+> đáp sơ cứu ban đầu bằng giọng nói, 23 mục trong [`knowledge/faq.md`](knowledge/faq.md), eval 28
+> câu ([`eval/questions.json`](eval/questions.json)). Bài nâng cao C: đo latency tự động
+> (`voice-agent latency`). Xem [`ARCHITECTURE.md`](ARCHITECTURE.md),
+> [`docs/EVALUATION.md`](docs/EVALUATION.md), [`report/README.md`](report/README.md).
+
 Track 3A / 3B · Voice model & agent
 
 | | |
@@ -127,6 +133,7 @@ Lệnh offline hữu ích (không cần mic, không gọi API):
 ```bash
 voice-agent ask "độ trễ là gì"     # xem tool search_knowledge trả gì
 voice-agent eval                   # retrieval accuracy trên eval/questions.json
+voice-agent latency logs/transcript-*.jsonl   # latency TB và p90 từng lượt (bài nâng cao C)
 ```
 
 ## 3. Tuỳ chỉnh bằng `.env`
@@ -154,7 +161,8 @@ src/voice_agent/
 ├── services.py    # factory STT / LLM / TTS / VAD theo provider
 ├── bot.py         # pipeline Pipecat + transcript
 ├── evaluation.py  # đánh giá retrieval offline
-└── cli.py         # voice-agent check | ask | eval | run | submission-check
+├── latency.py     # observer đo latency từng lượt + thống kê (bài nâng cao C)
+└── cli.py         # voice-agent check | ask | eval | latency | run | submission-check
 knowledge/faq.md   # tài liệu — bạn thay bằng domain của mình
 eval/questions.json
 ARCHITECTURE.md    # bạn hoàn thiện
