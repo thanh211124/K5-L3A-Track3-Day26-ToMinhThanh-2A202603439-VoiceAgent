@@ -101,7 +101,39 @@ Ba lỗi đáng chú ý tìm được ở bước retrieval offline (bộ held-o
    thêm bigram "lật cổ chân" vào heading bong gân; câu "bi bong nuoc soi" vẫn đúng nhờ bigram
    "nuoc soi".
 
-Lỗi phát hiện khi hỏi bằng giọng (STT / prompt / TTS): TODO
+Lỗi phát hiện khi hỏi bằng giọng — phiên baseline `4ade34f9` (cấu hình #0):
+
+4. **LLM bỏ qua tool và tự trả lời — nguyên nhân: prompt.** Server log chỉ có 1 lần
+   `tool=search_knowledge` cho cả phiên (câu giá vàng). Hai câu sơ cứu được trả lời bằng kiến thức
+   riêng của model:
+
+   ```text
+   user:      Con tôi tự nhiên bị chảy máu mũi.
+   assistant: Bạn hãy cho bé ngồi thẳng, nghiêng đầu về phía trước, dùng ngón tay bóp nhẹ phần mềm
+              mũi trong 10-15 phút. ...
+   user:      Bị rắn cắn. Mi. Phải làm gì?
+   assistant: Bạn cần giữ bình tĩnh, tránh di chuyển nhiều. Rửa vết thương bằng nước sạch, không cắt
+              hay hút nọc rắn.
+   ```
+
+   KB ghi "bóp chặt", còn "rửa vết thương bằng nước sạch" không có trong mục rắn cắn — đây là bịa
+   thông tin, nguy hiểm với domain y tế. Lý do: model "biết" sơ cứu nên coi đây không phải câu cần
+   tra cứu. Đã sửa: quy tắc 3 trong `src/voice_agent/prompts.py` bắt buộc gọi tool ở mỗi câu hỏi
+   mới "kể cả khi bạn nghĩ mình đã biết câu trả lời" và cấm thêm bước ngoài kết quả tool; kiểm
+   chứng ở cấu hình #1 (phiên `2da0c586`): tool được gọi ở 7/7 câu, câu chảy máu cam đọc đúng tài
+   liệu ("cúi đầu về phía trước và bóp chặt phần mềm của mũi trong 10 đến 15 phút"), câu rắn cắn
+   không còn chi tiết bịa. Đổi lại latency trung bình tăng từ 3.30 s lên 5.01 s.
+5. **STT nhận sai ngôn ngữ với câu ngập ngừng — nguyên nhân: STT + VAD.** Dù gửi `language=vi`,
+   `gpt-4o-transcribe` trả "ບີສັນການທີ່ 아 Φελάμζι." và "ปี่สันกั้น Um... Uh... Phải làm gì?" cho câu
+   "bị rắn cắn thì… phải làm gì"; "gọi xe cứu thương" thành "Quả xe kiểu thương". Với
+   `VAD_STOP_SECS=0.2`, câu bị cắt thành đoạn ngắn ("Gọi xe cứu thương. O mai?" + "Sao mày?") nên
+   model thiếu ngữ cảnh. Bot xử lý đúng theo policy (hỏi lại), nhưng tốn 2 lượt. Thử
+   `VAD_STOP_SECS=0.6` ở cấu hình #2; đề xuất thêm `prompt` từ vựng sơ cứu cho STT.
+6. **STT nghe "rắn cắn" thành "gián cắn" — nguyên nhân: STT; retrieval khớp nhầm nhưng LLM chặn
+   được.** Ở phiên `2da0c586`, tool nhận query "sơ cứu khi bị gián cắn" và trả `found=True` (0.32
+   điểm, khớp mục rắn cắn qua chữ "cắn"). LLM không đọc hướng dẫn rắn cắn mà trả lời "mình chưa có
+   thông tin sơ cứu khi bị gián cắn" — prompt "chỉ dùng thông tin tool trả về" đóng vai lớp bảo vệ
+   thứ hai sau `KB_MIN_SCORE`. Người dùng hỏi lại và nhận câu trả lời đúng.
 
 ## 5. Nâng cao C — đo latency tự động
 

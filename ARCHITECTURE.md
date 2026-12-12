@@ -79,14 +79,15 @@ chọn theo kết quả mục 4.
 `LatencyObserver` (mục nâng cao C): `latency = BotStartedSpeaking − (VADUserStoppedSpeaking.timestamp
 − stop_secs)`, rồi `voice-agent latency logs/transcript-<session>.jsonl` in trung bình và p90.
 Mỗi cấu hình hỏi cùng 6 câu: số cấp cứu, bỏng nước sôi, chảy máu cam, đột quỵ, giá vàng (ngoài phạm
-vi), và một câu nói ngập ngừng có khoảng dừng giữa câu để đếm số lần bị cắt lời.
+vi), và một câu nói ngập ngừng có khoảng dừng giữa câu ("bị rắn cắn thì… ờ… phải làm gì") để đếm số
+lần bị cắt lời. Cột "Đúng / tổng" chỉ tính các câu thực sự xuất hiện trong transcript.
 
 | # | Thay đổi so với baseline | Latency TB (s) | Số lần bị cắt lời | Đúng / tổng | Nhận xét |
 | --- | --- | ---: | ---: | ---: | --- |
-| 0 | Baseline (`.env.example`) | TODO | TODO | TODO | TODO |
-| 1 | `VAD_STOP_SECS=0.6` | TODO | TODO | TODO | TODO |
-| 2 | `LLM_MAX_TOKENS=150` | TODO | TODO | TODO | TODO |
-| 3 | `LLM_MODEL=gpt-4.1` | TODO | TODO | TODO | TODO |
+| 0 | Baseline (`.env.example`) — phiên `4ade34f9` | 3.30 (8 lượt, p50 2.83, p90 6.12) | 0 bot trả lời giữa câu; nhưng STT tách 1 câu ngập ngừng thành 2 lượt | 2 / 4 | Lượt đầu 6.1 s (khởi động). STT TTFB 0.7–1.8 s là phần lớn nhất. **LLM chỉ gọi `search_knowledge` 1 lần** (giá vàng): câu chảy máu cam và rắn cắn trả lời bằng kiến thức riêng, lệch tài liệu ("bóp nhẹ" thay vì "bóp chặt"; thêm "rửa vết thương bằng nước sạch" không có trong KB). STT ra chữ Lào/Thái/Trung với câu ngập ngừng |
+| 1 | System prompt: bắt buộc gọi tool ở MỖI câu hỏi mới, cấm thêm bước ngoài tài liệu (`prompts.py`) — phiên `2da0c586` | 5.01 (7 lượt, p50 4.62, p90 6.35) | 0 | 5 / 5 | **Tool được gọi ở 7/7 câu hỏi**, câu trả lời bám đúng KB (chảy máu cam giờ nói "bóp chặt"). Latency tăng 1.7 s so với #0 vì mỗi lượt có thêm một vòng LLM (14 lần LLM TTFB, TB 1.05 s). STT nghe "rắn cắn" thành "gián cắn": tool trả mục rắn cắn với 0.32 điểm nhưng LLM vẫn từ chối đúng; hỏi lại thì trả lời đúng. Câu đột quỵ không có trong transcript |
+| 2 | #1 + `VAD_STOP_SECS=0.6` | TODO | TODO | TODO | TODO |
+| 3 | #1 + `LLM_MAX_TOKENS=150` | TODO | TODO | TODO | TODO |
 
 Kết luận cấu hình chốt và trade-off: TODO
 
@@ -94,11 +95,11 @@ Kết luận cấu hình chốt và trade-off: TODO
 
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
-| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Offline: 5/5 câu ngoài phạm vi trong eval cho `found=false`. Bằng giọng: TODO |
-| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | TODO |
-| Người dùng ngắt lời | Bot dừng phát ngay (barge-in của Pipecat), lượt bị ngắt được ghi `interrupted=true` trong transcript, rồi trả lời câu mới | TODO |
-| Provider lỗi 401/429/timeout | Phát hiện trước khi chạy bằng `voice-agent check --online` (báo "key bị từ chối" / "hết quota"); khi đang chạy, lỗi được Pipecat ghi ra log terminal, lượt đó không có tiếng trả lời — người dùng phải kết nối lại | TODO |
-| Người dùng im lặng lâu | Hiện chưa xử lý: agent chờ vô thời hạn, không tốn token vì không có lượt mới (bài nâng cao D sẽ hỏi lại rồi tự kết thúc) | TODO |
+| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | Có. Offline: 5/5 câu ngoài phạm vi cho `found=false`. Bằng giọng: "giá vàng hôm nay" bị từ chối đúng ở cả phiên `4ade34f9` và `2da0c586` |
+| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | Có. Phiên `4ade34f9`: STT ra "Quả xe kiểu thương số mấy?" → bot hỏi "Bạn đang hỏi về số điện thoại gọi cấp cứu hay về quả xe?"; STT ra chữ Lào → bot xin nói lại bằng tiếng Việt |
+| Người dùng ngắt lời | Bot dừng phát ngay (barge-in của Pipecat), lượt bị ngắt được ghi `interrupted=true` trong transcript, rồi trả lời câu mới | Có. Phiên `2da0c586`: 2 lượt bot có `interrupted=true`, bot dừng và trả lời câu tiếp theo |
+| Provider lỗi 401/429/timeout | Phát hiện trước khi chạy bằng `voice-agent check --online` (báo "key bị từ chối" / "hết quota"); khi đang chạy, lỗi được Pipecat ghi ra log terminal, lượt đó không có tiếng trả lời — người dùng phải kết nối lại | Một phần: key bị thu hồi cho `voice-agent check --online` báo "key bị từ chối (HTTP 401)" trước khi chạy (đã gặp thật). Lỗi giữa phiên chưa kiểm tra |
+| Người dùng im lặng lâu | Hiện chưa xử lý: agent chờ vô thời hạn, không tốn token vì không có lượt mới (bài nâng cao D sẽ hỏi lại rồi tự kết thúc) | Chưa kiểm tra — không làm bài D |
 
 ## 6. Reproducibility
 
