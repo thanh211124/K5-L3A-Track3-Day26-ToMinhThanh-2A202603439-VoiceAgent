@@ -42,15 +42,15 @@ chủ đề không phải sơ cứu — agent từ chối và nhắc gọi 115 n
 
 ## 2. Thành phần và cấu hình chốt
 
-Cấu hình hiện tại = baseline trong `.env.example` (chỉ đổi phần Agent). Giá trị chốt cuối cùng
-chọn theo kết quả mục 4.
+Cấu hình chốt = cấu hình #2 ở mục 4: giống `.env.example` (phần Agent đã đổi), cộng system prompt
+bắt buộc gọi tool và `VAD_STOP_SECS=0.6`.
 
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
 | STT | OpenAI `gpt-4o-transcribe` | `AGENT_LANGUAGE=vi` | Nhận dạng tiếng Việt tốt, dùng chung một OpenAI key |
 | LLM | OpenAI `gpt-4.1-mini` | `LLM_TEMPERATURE=0.3`, `LLM_MAX_TOKENS=300` | Function calling ổn định, token đầu nhanh; temperature thấp để bám tài liệu (domain y tế không được "sáng tác") |
 | TTS | OpenAI `gpt-realtime-2.1-mini`, voice `marin` | `TTS_SPEED=1.0`, `TTS_INSTRUCTIONS` đọc tiếng Việt giọng ấm | Streaming, phát âm tiếng Việt rõ |
-| VAD / turn-taking | Silero VAD + smart-turn của Pipecat | `VAD_STOP_SECS=0.2`, `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | 0.2 là mặc định Pipecat khuyến nghị; cho ngắt lời vì người dùng hay chen "rồi sao nữa" giữa các bước |
+| VAD / turn-taking | Silero VAD + smart-turn của Pipecat | `VAD_STOP_SECS=0.6`, `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | 0.6 thay cho mặc định 0.2: câu ngập ngừng được ghi trọn, latency không tăng (mục 4, #2); cho ngắt lời vì người dùng hay chen "rồi sao nữa" giữa các bước |
 | Knowledge base | `knowledge/faq.md`, 23 mục, nguồn Chữ thập đỏ VN / Bộ Y tế / AHA-ERC | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | Top-3 cho LLM ngữ cảnh khi câu hỏi chạm 2 mục (vd. hóc dị vật → bất tỉnh → CPR); 0.2 giữ 5/5 câu ngoài phạm vi ở 0.00 điểm trong eval |
 
 ## 3. Grounding và an toàn
@@ -86,10 +86,24 @@ lần bị cắt lời. Cột "Đúng / tổng" chỉ tính các câu thực s�
 | --- | --- | ---: | ---: | ---: | --- |
 | 0 | Baseline (`.env.example`) — phiên `4ade34f9` | 3.30 (8 lượt, p50 2.83, p90 6.12) | 0 bot trả lời giữa câu; nhưng STT tách 1 câu ngập ngừng thành 2 lượt | 2 / 4 | Lượt đầu 6.1 s (khởi động). STT TTFB 0.7–1.8 s là phần lớn nhất. **LLM chỉ gọi `search_knowledge` 1 lần** (giá vàng): câu chảy máu cam và rắn cắn trả lời bằng kiến thức riêng, lệch tài liệu ("bóp nhẹ" thay vì "bóp chặt"; thêm "rửa vết thương bằng nước sạch" không có trong KB). STT ra chữ Lào/Thái/Trung với câu ngập ngừng |
 | 1 | System prompt: bắt buộc gọi tool ở MỖI câu hỏi mới, cấm thêm bước ngoài tài liệu (`prompts.py`) — phiên `2da0c586` | 5.01 (7 lượt, p50 4.62, p90 6.35) | 0 | 5 / 5 | **Tool được gọi ở 7/7 câu hỏi**, câu trả lời bám đúng KB (chảy máu cam giờ nói "bóp chặt"). Latency tăng 1.7 s so với #0 vì mỗi lượt có thêm một vòng LLM (14 lần LLM TTFB, TB 1.05 s). STT nghe "rắn cắn" thành "gián cắn": tool trả mục rắn cắn với 0.32 điểm nhưng LLM vẫn từ chối đúng; hỏi lại thì trả lời đúng. Câu đột quỵ không có trong transcript |
-| 2 | #1 + `VAD_STOP_SECS=0.6` | TODO | TODO | TODO | TODO |
-| 3 | #1 + `LLM_MAX_TOKENS=150` | TODO | TODO | TODO | TODO |
+| 2 | #1 + `VAD_STOP_SECS=0.6` — phiên `328449f0` | 4.76 (8 lượt, p50 4.68, p90 5.64) | 0 | 6 / 6 | Câu ngập ngừng "bị rắn cắn thì… ờ… phải làm gì" được STT ghi trọn một lượt "Bị rắn cắn thì phải làm gì?" (ở #0 bị tách và ra chữ Lào/Thái). Latency không tăng dù chờ thêm 0.4 s: đoạn âm thanh trọn câu, ít lượt rời. STT TTFB TB tăng lên 1.85 s (đoạn dài hơn). Câu "gọi xe cứu thương" được trả lời 115 mà không gọi tool vì số 115 đã có trong câu chào. Lượt đầu STT vẫn ra chữ Lào, LLM từ chối đúng |
+| 3 | #2 + `LLM_MAX_TOKENS=150` — phiên `b9878729` | 5.08 (11 lượt, p50 4.91, p90 6.54) | 0 | 6 / 6 | Không nhanh hơn #2: `max_tokens` chỉ chặn độ dài tối đa, không làm token đầu ra sớm hơn (LLM TTFB TB 1.02 s so với 0.80 s ở #2); câu trả lời trong KB vốn ≤ 3 câu nên không bị cắt và dài như #2. Tool gọi ở 8/8 câu. Phiên này STT nghe sai 4 lượt ("Habibah", "giá bạc", chữ Thái, câu đầu) — bot đều từ chối/hỏi lại đúng, người dùng hỏi lại thì trả lời đúng |
 
-Kết luận cấu hình chốt và trade-off: TODO
+Kết luận cấu hình chốt và trade-off: **chọn #2** — prompt bắt buộc gọi tool + `VAD_STOP_SECS=0.6`,
+giữ `LLM_MAX_TOKENS=300`.
+
+- **Grounding quan trọng hơn tốc độ.** #0 nhanh nhất (3.30 s) nhưng LLM tự trả lời không qua tool và
+  bịa chi tiết sơ cứu — không chấp nhận được với domain y tế. Sửa prompt (#1) làm mỗi lượt thêm một
+  vòng LLM (+1.7 s) nhưng mọi câu đều bám tài liệu.
+- **`VAD_STOP_SECS=0.6` thắng 0.2** cho người dùng thật: câu ngập ngừng được ghi trọn, STT ít ra chữ
+  ngôn ngữ khác hơn, và latency không tăng (4.76 s so với 5.01 s ở #1) vì ít lượt bị tách rời. Chưa
+  lần nào bị cắt lời ở cả hai mức nên không cần thử 1.0.
+- **`LLM_MAX_TOKENS=150` không đem lại gì** (#3: 5.08 s): độ trễ do token đầu quyết định, không phải
+  độ dài; giữ 300 để câu dài như mục bỏng không có nguy cơ bị cắt cụt.
+- **Giới hạn của số đo:** mỗi cấu hình chỉ một phiên 6–11 lượt, lượt đầu phiên luôn chậm hơn
+  (5–6 s, khởi động kết nối), chênh lệch dưới ~0.5 s giữa #1, #2, #3 nằm trong dao động giữa các lượt.
+  Phần lớn latency còn lại là STT (1.2–1.9 s) và hai vòng LLM; hướng tiếp theo là STT streaming
+  (Deepgram) hoặc bỏ vòng tool cho câu chào/hỏi lại.
 
 ## 5. Failure policy
 

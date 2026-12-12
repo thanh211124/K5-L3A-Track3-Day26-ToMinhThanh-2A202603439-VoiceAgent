@@ -127,8 +127,9 @@ Lỗi phát hiện khi hỏi bằng giọng — phiên baseline `4ade34f9` (cấ
    `gpt-4o-transcribe` trả "ບີສັນການທີ່ 아 Φελάμζι." và "ปี่สันกั้น Um... Uh... Phải làm gì?" cho câu
    "bị rắn cắn thì… phải làm gì"; "gọi xe cứu thương" thành "Quả xe kiểu thương". Với
    `VAD_STOP_SECS=0.2`, câu bị cắt thành đoạn ngắn ("Gọi xe cứu thương. O mai?" + "Sao mày?") nên
-   model thiếu ngữ cảnh. Bot xử lý đúng theo policy (hỏi lại), nhưng tốn 2 lượt. Thử
-   `VAD_STOP_SECS=0.6` ở cấu hình #2; đề xuất thêm `prompt` từ vựng sơ cứu cho STT.
+   model thiếu ngữ cảnh. Bot xử lý đúng theo policy (hỏi lại), nhưng tốn 2 lượt. Ở cấu hình #2
+   (`VAD_STOP_SECS=0.6`, phiên `328449f0`) câu ngập ngừng tương tự được ghi trọn và đúng chữ: "Bị rắn
+   cắn thì phải làm gì?". Lượt đầu tiên của phiên vẫn ra chữ Lào ("ໄປແສດກຽວເຖິງໂສມໄມ້."); đề xuất thêm `prompt` từ vựng sơ cứu cho STT.
 6. **STT nghe "rắn cắn" thành "gián cắn" — nguyên nhân: STT; retrieval khớp nhầm nhưng LLM chặn
    được.** Ở phiên `2da0c586`, tool nhận query "sơ cứu khi bị gián cắn" và trả `found=True` (0.32
    điểm, khớp mục rắn cắn qua chữ "cắn"). LLM không đọc hướng dẫn rắn cắn mà trả lời "mình chưa có
