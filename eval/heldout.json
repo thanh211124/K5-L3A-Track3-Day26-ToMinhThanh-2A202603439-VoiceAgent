@@ -1,0 +1,12 @@
+[
+  {"question": "tổng đài cấp cứu là số nào", "expect": "Số điện thoại gọi cấp cứu, gọi xe cứu thương là bao nhiêu?"},
+  {"question": "hà hơi thổi ngạt kết hợp ép ngực", "expect": "Hồi sinh tim phổi CPR ép tim ngoài lồng ngực làm thế nào?"},
+  {"question": "bi phong do nuoc nong", "expect": "Bị bỏng nước sôi hoặc bỏng lửa thì sơ cứu ra sao?"},
+  {"question": "chân bị sưng sau khi trẹo", "expect": "Bị bong gân, lật cổ chân, trật khớp thì làm gì?"},
+  {"question": "méo miệng nói ngọng đột ngột", "expect": "Dấu hiệu nhận biết đột quỵ tai biến mạch máu não là gì?"},
+  {"question": "có nên nhét khăn vào miệng người đang giật kinh", "expect": "Người bị co giật động kinh thì xử lý sao?"},
+  {"question": "bị chó cắn có cần chích ngừa dại không", "expect": null},
+  {"question": "ngộ độc thực phẩm đau bụng tiêu chảy", "expect": null},
+  {"question": "học lớp sơ cứu ở đâu", "expect": null},
+  {"question": "tiền lương tối thiểu vùng năm nay", "expect": null}
+]
