@@ -91,3 +91,7 @@ def test_system_prompt_enforces_voice_and_grounding(base_env):
     assert "Mai" in prompt
     assert SEARCH_KNOWLEDGE in prompt
     assert "markdown" in prompt
+    # Transcript baseline: LLM tự trả lời câu chảy máu cam / rắn cắn mà không gọi tool.
+    flat = " ".join(prompt.split())
+    assert "kể cả khi bạn nghĩ mình đã biết câu trả lời" in flat
+    assert "không thêm bước" in flat
