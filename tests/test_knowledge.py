@@ -53,6 +53,23 @@ def test_empty_query_not_found(base_env):
     assert search_knowledge(kb, load_config(base_env), "   ")["found"] is False
 
 
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        # Query thật LLM gửi cho tool trong phiên đánh giá bằng giọng (logs/server-eval.log).
+        ("xử lý gãy tay", "Nghi ngờ gãy xương thì sơ cứu thế nào?"),
+        ("xử lý bị choáng do nắng nóng", "Bị say nắng, cảm nắng, sốc nhiệt thì sơ cứu thế nào?"),
+        (
+            "xử lý khi trẻ con rơi xuống hồ bơi",
+            "Cứu người bị đuối nước, rơi xuống sông hồ như thế nào?",
+        ),
+    ],
+)
+def test_generic_action_words_do_not_drive_ranking(query, expected):
+    kb = KnowledgeBase.from_file(ROOT / "knowledge" / "faq.md")
+    assert kb.search(query, top_k=1)[0].entry.question == expected
+
+
 def test_project_knowledge_base_is_valid():
     """Knowledge base của học viên phải parse được — chạy cả trên CI."""
     kb = KnowledgeBase.from_file(ROOT / "knowledge" / "faq.md")

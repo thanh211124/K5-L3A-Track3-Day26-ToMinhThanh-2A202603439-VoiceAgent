@@ -26,7 +26,10 @@ from pathlib import Path
 # Âm tiết quá phổ biến, không mang nghĩa khi so khớp (đã bỏ dấu).
 _STOPWORD_TEXT = (
     "la gi cua va co khong the nao nhu cho voi duoc mot cac nhung toi minh ban "
-    "em anh chi a oi nhe ha vay thi ma de o tai sao bao nhieu hay lam ra"
+    "em anh chi a oi nhe ha vay thi ma de o tai sao bao nhieu hay lam ra "
+    # LLM hay viết lại query thành "xử lý ..." / "cách ..."; các từ này có trong nhiều heading
+    # nên lấn át từ khoá chính (đo trên query thật trong log: top-1 đúng 19/26 -> 24/26).
+    "xu ly cach"
 )
 STOPWORDS = frozenset(_STOPWORD_TEXT.split(" "))
 
