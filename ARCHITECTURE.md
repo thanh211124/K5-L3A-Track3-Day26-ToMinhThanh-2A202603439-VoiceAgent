@@ -124,4 +124,7 @@ giữ `LLM_MAX_TOKENS=300`.
 - Lệnh: `python -m pip install -e ".[dev]"` → `voice-agent check --online` → `voice-agent run` →
   mở `http://localhost:7860/client` → sau phiên: `voice-agent latency logs/transcript-*.jsonl`.
 - Kiểm tra offline: `ruff check .`, `pytest -q` (67 test), `voice-agent eval` (28 câu).
-- Phần cứng / mạng / tai nghe khi đo latency: TODO
+- Phần cứng / mạng / tai nghe khi đo latency: PC để bàn (Windows 10 Pro), đeo tai nghe khi nói chuyện
+  với bot (tránh bot nghe tiếng loa của chính nó), trình duyệt mở `localhost:7860/client`; loại kết nối
+  mạng (wifi hay cáp) không được ghi lại lúc đo. Model đều gọi API OpenAI qua internet nên latency
+  phụ thuộc mạng tại thời điểm đo.
