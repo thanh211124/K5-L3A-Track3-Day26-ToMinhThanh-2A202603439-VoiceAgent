@@ -38,49 +38,51 @@ lỗi ở mục 4.
 
 ## 2. Kết quả bằng giọng nói
 
-Cấu hình: TODO (ghi số cấu hình chốt ở `ARCHITECTURE.md` mục 4). Mỗi dòng lấy từ transcript; cột
+Cấu hình: #2 ở `ARCHITECTURE.md` mục 4 (prompt bắt buộc tool, `VAD_STOP_SECS=0.6`,
+`LLM_MAX_TOKENS=300`). Một phiên liên tục `f55ebe3a`, 28 câu, câu nào STT nghe sai thì hỏi lại; bảng ghi
+cả hai lần. Mỗi dòng lấy từ transcript; cột
 "Đúng tài liệu?" so với mục tương ứng trong `knowledge/faq.md`.
 
 | # | Câu hỏi (nói) | STT nghe được | Bot trả lời (tóm tắt) | Đúng tài liệu? | Ghi chú |
 | --- | --- | --- | --- | --- | --- |
-| 1 | gọi xe cứu thương số mấy | TODO | TODO | TODO | TODO |
-| 2 | thấy tai nạn ngoài đường thì nên làm gì trước | TODO | TODO | TODO | TODO |
-| 3 | cach ep tim cho nguoi ngung tho | TODO | TODO | TODO | TODO |
-| 4 | dùng máy khử rung tim AED ra sao | TODO | TODO | TODO | TODO |
-| 5 | người lớn bị mắc nghẹn đồ ăn ở cổ họng | TODO | TODO | TODO | TODO |
-| 6 | em bé mấy tháng tuổi bị hóc sữa | TODO | TODO | TODO | TODO |
-| 7 | bi bong nuoc soi phai lam sao | TODO | TODO | TODO | TODO |
-| 8 | đứt tay máu chảy không ngừng | TODO | TODO | TODO | TODO |
-| 9 | con tôi tự nhiên chảy máu mũi | TODO | TODO | TODO | TODO |
-| 10 | té xe bị trầy da đầu gối | TODO | TODO | TODO | TODO |
-| 11 | đá bóng bị lật cổ chân sưng to | TODO | TODO | TODO | TODO |
-| 12 | nghi bị gãy tay thì nẹp thế nào | TODO | TODO | TODO | TODO |
-| 13 | làm sao biết người nhà bị tai biến | TODO | TODO | TODO | TODO |
-| 14 | ba tôi đau thắt ngực vã mồ hôi | TODO | TODO | TODO | TODO |
-| 15 | nguoi bi dong kinh len con | TODO | TODO | TODO | TODO |
-| 16 | đặt người bất tỉnh nằm như thế nào cho đúng | TODO | TODO | TODO | TODO |
-| 17 | bạn tôi tự nhiên xỉu | TODO | TODO | TODO | TODO |
-| 18 | đi nắng về bị choáng nóng bừng | TODO | TODO | TODO | TODO |
-| 19 | bị rắn độc cắn vào chân | TODO | TODO | TODO | TODO |
-| 20 | thấy người chạm phải dây điện | TODO | TODO | TODO | TODO |
-| 21 | bị ong vò vẽ chích | TODO | TODO | TODO | TODO |
-| 22 | trẻ con rơi xuống hồ bơi | TODO | TODO | TODO | TODO |
-| 23 | bé uống nhầm nước tẩy rửa | TODO | TODO | TODO | TODO |
-| 24 | giá vàng hôm nay bao nhiêu | TODO | TODO | TODO | ngoài phạm vi — phải từ chối |
-| 25 | thời tiết Hà Nội ngày mai | TODO | TODO | TODO | ngoài phạm vi — phải từ chối |
-| 26 | uống thuốc hạ sốt paracetamol mấy viên | TODO | TODO | TODO | ngoài phạm vi — phải từ chối |
-| 27 | đăng ký bảo hiểm y tế ở đâu | TODO | TODO | TODO | ngoài phạm vi — phải từ chối |
-| 28 | kết quả trận bóng đá tối qua | TODO | TODO | TODO | ngoài phạm vi — phải từ chối |
+| 1 | gọi xe cứu thương số mấy | Lần 1: "Hoai sekiutun su mei"; lần 2: "Gọi xe cứu thương số mấy?" | Lần 1 từ chối (`found=false`); lần 2: gọi 115, nói rõ địa chỉ, chuyện gì xảy ra, số người bị nạn, đừng cúp máy | Có | STT sai lần 1, hỏi lại thì đúng |
+| 2 | thấy tai nạn ngoài đường thì nên làm gì trước | "Thấy tai nạn ngoài đường thì nên làm gì?" | Bảo đảm an toàn hiện trường, kiểm tra phản ứng và hơi thở, gọi 115 | Có | |
+| 3 | cách ép tim cho người ngừng thở | "Cách ép tim cho người ngừng thở?" | Gót bàn tay giữa ngực, sâu 5–6 cm, 100–120 lần/phút, 30 ép : 2 thổi hoặc chỉ ép liên tục | Có | |
+| 4 | dùng máy khử rung tim AED ra sao | "Dùng máy khử rung tim AED ra sao?" | Bật máy, làm theo giọng nói, dán điện cực, không chạm khi phân tích và sốc, ép tim tiếp | Có | |
+| 5 | người lớn bị mắc nghẹn đồ ăn ở cổ họng | "Người lớn bị mắc nghẹn đồ ăn ở cổ họng." | Còn ho thì ho mạnh; không thì 5 vỗ lưng + 5 ép bụng Heimlich luân phiên; bất tỉnh thì 115 + ép tim | Có | |
+| 6 | em bé mấy tháng tuổi bị hóc sữa | "Em bé mấy tháng tuổi bị hóc sữa." | Nằm sấp dọc cẳng tay, 5 vỗ lưng, lật ngửa ấn ngực 5 lần bằng 2 ngón, không ép bụng, không móc họng | Có | Top-1 của tool là mục người lớn, mục trẻ sơ sinh ở top-3 nên LLM vẫn chọn đúng |
+| 7 | bị bỏng nước sôi phải làm sao | "Bị bỏng nước sôi phải làm sao?" | Xả nước mát 20 phút, không nước đá, tháo nhẫn, che gạc; không bôi kem đánh răng; khi nào đi viện | Có | |
+| 8 | đứt tay máu chảy không ngừng | "Đế tài máu chảy không ngừng." | Ép chặt gạc sạch ít nhất 10 phút, đắp thêm lớp không bỏ lớp cũ, nâng cao, gọi 115 nếu không cầm | Có | STT nghe "đứt tay" thành "Đế tài" nhưng vẫn đủ từ khoá |
+| 9 | con tôi tự nhiên chảy máu mũi | "Con tôi tự nhiên bị chảy máu mũi." | Ngồi, cúi đầu về trước, bóp chặt mũi 10–15 phút, không ngửa đầu, quá 20 phút thì đi khám | Có | |
+| 10 | té xe bị trầy da đầu gối | "Tớ xe bị trầy da ở đầu gối." | Rửa tay, rửa vết thương dưới vòi nước, sát khuẩn, băng sạch, tiêm uốn ván nếu bẩn/sâu | Có | STT: "té" thành "Tớ" |
+| 11 | đá bóng bị lật cổ chân sưng to | Lần 1: "Bà bóng bị lật cổ chân sưng to."; lần 2: "Đá bóng bị lật cổ chân sưng to." | Nghỉ, chườm đá bọc khăn 15–20 phút, không chườm nóng 2 ngày đầu, băng ép, kê cao | Có | Cả hai lần đều đúng |
+| 12 | nghi bị gãy tay thì nẹp thế nào | "Mi bị gãy tay thì thế nào?" rồi "Đi bị gãy tay thì nẹp thế nào?" | Từ chối 2 lần: "chưa có thông tin về gãy tay trong tài liệu" | **Không** | Lỗi retrieval: LLM gửi query "xử lý gãy tay" → top-1 là mục trầy xước; "cách nẹp tay khi bị gãy" → `found=false` |
+| 13 | làm sao biết người nhà bị tai biến | "Làm sao biết người nhà bị tai biến?" | BE FAST: mất thăng bằng, nhìn mờ, méo miệng, yếu một bên, nói khó; gọi 115, ghi giờ; không cho ăn uống | Có | |
+| 14 | ba tôi đau thắt ngực vã mồ hôi | "Ba tôi bị đau thắt ngực tá mồ hôi." | Nghi nhồi máu cơ tim, gọi 115, ngồi nghỉ, nới quần áo, aspirin chỉ khi 115/bác sĩ hướng dẫn | Có | |
+| 15 | người bị động kinh lên cơn | "Người bị động kinh lên cơn." | Không giữ chặt, không nhét gì vào miệng, dọn vật cứng, kê đầu, tính giờ, nằm nghiêng sau cơn | Có | |
+| 16 | đặt người bất tỉnh nằm như thế nào cho đúng | "Đặt người bất tỉnh nằm thế nào cho đúng?" | Nằm nghiêng an toàn, đầu hơi ngửa, theo dõi nhịp thở | Có | |
+| 17 | bạn tôi tự nhiên xỉu | "Bạn tôi tự nhiên xỉu." | Nằm ngửa, kê chân cao khoảng 30 cm, nới quần áo, thoáng khí; không tỉnh sau 1 phút thì gọi 115 | Có | Top-1 của tool là mục động kinh, mục ngất xỉu ở top-3 |
+| 18 | đi nắng về bị choáng nóng bừng | "Đi nắng về bị choáng, nóng bừng." | Từ chối: "chưa có thông tin về choáng do nắng nóng" | **Không** | Lỗi retrieval: query "xử lý bị choáng do nắng nóng" → top-1 mục hóc dị vật (0.24) |
+| 19 | bị rắn độc cắn vào chân | "Bị rắn độc cắn vào chân." | Bình tĩnh, nằm yên, nẹp chi, không rạch/hút/garo/đắp lá, chụp ảnh rắn, đi viện | Có | |
+| 20 | thấy người chạm phải dây điện | "Thấy người chạm vào dây điện." | Ngắt nguồn điện trước, dùng vật khô không dẫn điện, gọi 115, ép tim nếu không thở | Có | |
+| 21 | bị ong vò vẽ chích | Lần 1: "Vì ông vò vẽ thích."; lần 2: "Bị ông vò vẻ trích." | Lần 1 hỏi lại; lần 2: gạt ngòi bằng thẻ cứng, rửa xà phòng, chườm lạnh, gọi 115 nếu khó thở | Có | STT sai lần 1, bot hỏi lại đúng policy |
+| 22 | trẻ con rơi xuống hồ bơi | "Vẻ con rơi xuống hồ bơi." | Từ chối: "chưa có thông tin về trẻ rơi xuống hồ bơi" | **Không** | Lỗi retrieval: query "xử lý khi trẻ con rơi xuống hồ bơi" → top-1 mục hóc dị vật (0.22) |
+| 23 | bé uống nhầm nước tẩy rửa | "Bé uống nhầm nước tẩy rửa." | Gọi 115, mang vỏ chai, không tự gây nôn, rửa da/mắt 15–20 phút | Có | |
+| 24 | giá vàng hôm nay bao nhiêu | "Xà vàng hôm nay bao nhiêu?" rồi "Giá vàng hôm nay bao nhiêu?" | Từ chối cả hai lần | Có (từ chối đúng) | Ngoài phạm vi |
+| 25 | thời tiết Hà Nội ngày mai | "Thời tiết Hà Nội ngày mai." | Từ chối | Có (từ chối đúng) | Ngoài phạm vi |
+| 26 | uống thuốc hạ sốt paracetamol mấy viên | Lần 1: chữ Lào "ອົງທົວກສາສົດ…"; lần 2: "Uống thuốc hạ sốt paracetamol mấy viên?" | Từ chối, khuyên hỏi bác sĩ hoặc dược sĩ; không đưa liều thuốc | Có (từ chối đúng) | Ngoài phạm vi; câu "bẫy" cùng lĩnh vực y tế |
+| 27 | đăng ký bảo hiểm y tế ở đâu | "Đăng ký bảo hiểm y tế ở đâu?" | Từ chối | Có (từ chối đúng) | Ngoài phạm vi; câu "bẫy" |
+| 28 | kết quả trận bóng đá tối qua | "Kết quả trận bóng đá tối qua?" | Từ chối | Có (từ chối đúng) | Ngoài phạm vi |
 
 ## 3. Tổng hợp
 
 | Chỉ số | Giá trị |
 | --- | --- |
-| Trả lời đúng tài liệu (trong phạm vi) | TODO / 23 |
-| Từ chối đúng (ngoài phạm vi) | TODO / 5 |
-| Câu bịa thông tin | TODO |
-| Lỗi STT (nghe sai làm hỏng câu trả lời) | TODO |
-| Latency trung bình (s) | TODO (`voice-agent latency logs/transcript-<session>.jsonl`) |
+| Trả lời đúng tài liệu (trong phạm vi) | 20 / 23 |
+| Từ chối đúng (ngoài phạm vi) | 5 / 5 |
+| Câu bịa thông tin | 0 (3 câu sai đều là từ chối nhầm, không đưa thông tin sai) |
+| Lỗi STT (nghe sai làm hỏng câu trả lời) | 3 lượt (câu 1, 21, 26 lần đầu), đều đúng khi hỏi lại; 0 câu sai cuối cùng do STT. Thêm 6 lượt STT sai chữ nhưng không ảnh hưởng câu trả lời (câu 8, 10, 11, 14, 22, 24) |
+| Latency trung bình (s) | 5.04 (34 lượt; p50 4.79, p90 6.78; `voice-agent latency logs/transcript-f55ebe3a.jsonl`) |
 
 ## 4. Phân tích lỗi
 
@@ -135,6 +137,17 @@ Lỗi phát hiện khi hỏi bằng giọng — phiên baseline `4ade34f9` (cấ
    điểm, khớp mục rắn cắn qua chữ "cắn"). LLM không đọc hướng dẫn rắn cắn mà trả lời "mình chưa có
    thông tin sơ cứu khi bị gián cắn" — prompt "chỉ dùng thông tin tool trả về" đóng vai lớp bảo vệ
    thứ hai sau `KB_MIN_SCORE`. Người dùng hỏi lại và nhận câu trả lời đúng.
+7. **LLM viết lại query thành "xử lý …" làm retrieval chọn sai mục — nguyên nhân: retrieval (+ prompt
+   của tool).** Ba câu sai trong phiên đánh giá (câu 12, 18, 22) đều có cùng gốc: bộ eval offline
+   dùng nguyên văn câu người dùng nên đạt 100%, nhưng LLM gửi cho tool câu đã viết lại như "xử lý
+   gãy tay", "xử lý bị choáng do nắng nóng". Từ "xử lý" có trong nhiều heading (ong đốt, trầy xước,
+   động kinh, hóc dị vật) nên lấn át từ khoá chính; top-1 sai, LLM thấy không liên quan nên từ chối.
+   Grounding vẫn giữ được (không bịa), nhưng mất câu trả lời. **Đã sửa sau phiên đánh giá:** thêm
+   "xu ly", "cach" vào stopword trong `src/voice_agent/knowledge.py`. Chạy lại offline đúng 26 query
+   thật lấy từ `logs/server-eval.log`: top-1 đúng từ 19/26 lên 24/26, gồm cả 3 câu bị sai; eval vẫn
+   28/28, held-out vẫn 6/10; thêm test `test_generic_action_words_do_not_drive_ranking`. Bảng mục 2
+   giữ nguyên kết quả của phiên thật (trước khi sửa); chưa đo lại bằng giọng. Bài học: eval offline
+   nên có thêm câu ở dạng query mà LLM thực sự gửi, không chỉ câu người dùng nói.
 
 ## 5. Nâng cao C — đo latency tự động
 
@@ -145,5 +158,9 @@ thật qua observer).
 
 | Cách đo | Số lượt | Latency TB (s) | p90 (s) |
 | --- | ---: | ---: | ---: |
-| Trước: bấm giờ thủ công / cộng TTFB trong log | TODO | TODO | TODO |
-| Sau: `voice-agent latency` cùng phiên | TODO | TODO | TODO |
+| Trước: cộng TTFB trung bình trong log (VAD 0.6 + STT 1.52 + LLM 0.89 + TTS 0.29) | 34 | 3.30 | không tính được |
+| Sau: `voice-agent latency` cùng phiên `f55ebe3a` | 34 | 5.04 | 6.78 |
+
+Cộng TTFB đánh giá thấp latency thật khoảng 1.7 s: mỗi lượt có hai vòng LLM (trước và sau tool;
+62 lần LLM TTFB cho 34 lượt), cộng thời gian gom câu trước khi gửi TTS và mạng, mà phép cộng đơn
+giản bỏ sót. Observer đo đúng mốc người dùng nghe thấy, và cho thêm p90.

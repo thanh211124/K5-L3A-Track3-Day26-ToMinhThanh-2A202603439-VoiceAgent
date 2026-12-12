@@ -69,6 +69,9 @@ bắt buộc gọi tool và `VAD_STOP_SECS=0.6`.
   câu trả lời trong KB viết sẵn dạng đọc được (đơn vị nói như "phân", "phút", không ký hiệu
   hay bảng) để LLM chỉ cần đọc lại. Mục đau ngực cố ý **không** ghi liều thuốc — chỉ cho dùng aspirin khi 115/bác
   sĩ hướng dẫn — để agent không đưa lời khuyên dùng thuốc.
+- **Retrieval với query do LLM viết lại:** LLM hay gửi query dạng "xử lý …"; "xu ly", "cach" được
+  đưa vào stopword (`src/voice_agent/knowledge.py`) để từ chung này không lấn át từ khoá chính — xem
+  `docs/EVALUATION.md` mục 4, lỗi 7.
 - **Log:** transcript chỉ ghi text các lượt và số đo latency; không ghi audio, không ghi API key
   (`TranscriptLogger`), `logs/*` nằm trong `.gitignore`. Trích đoạn đưa vào `EVALUATION.md` phải
   xoá thông tin cá nhân.
@@ -123,7 +126,7 @@ giữ `LLM_MAX_TOKENS=300`.
 - Hệ điều hành: Windows 10 Pro 10.0.19045.
 - Lệnh: `python -m pip install -e ".[dev]"` → `voice-agent check --online` → `voice-agent run` →
   mở `http://localhost:7860/client` → sau phiên: `voice-agent latency logs/transcript-*.jsonl`.
-- Kiểm tra offline: `ruff check .`, `pytest -q` (67 test), `voice-agent eval` (28 câu).
+- Kiểm tra offline: `ruff check .`, `pytest -q` (70 test), `voice-agent eval` (28 câu).
 - Phần cứng / mạng / tai nghe khi đo latency: PC để bàn (Windows 10 Pro), đeo tai nghe khi nói chuyện
   với bot (tránh bot nghe tiếng loa của chính nó), trình duyệt mở `localhost:7860/client`; loại kết nối
   mạng (wifi hay cáp) không được ghi lại lúc đo. Model đều gọi API OpenAI qua internet nên latency
